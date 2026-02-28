@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Spotify Auth Callback</title>
+  <style>
+    body { font-family: sans-serif; display: flex; align-items: center;
+           justify-content: center; height: 100vh; margin: 0; background: #f9f9f9; }
+    p    { color: #555; font-size: 15px; }
+  </style>
+</head>
+<body>
+  <p id="msg">Completing Spotify login…</p>
+  <script>
+    var params = new URLSearchParams(location.search);
+    var code   = params.get('code');
+    var state  = params.get('state');
+    var error  = params.get('error');
+
+    if (!window.opener) {
+      document.getElementById('msg').textContent =
+        'This page is part of the setlist.fm → Spotify userscript. ' +
+        'It should only be opened as a popup during Spotify login.';
+    } else if (error) {
+      window.opener.postMessage(
+        { type: 'spotify_cb_error', error: error },
+        'https://www.setlist.fm'
+      );
+      window.close();
+    } else if (code) {
+      window.opener.postMessage(
+        { type: 'spotify_cb', code: code, state: state },
+        'https://www.setlist.fm'
+      );
+      window.close();
+    } else {
+      document.getElementById('msg').textContent =
+        'No authorisation code received — please try again.';
+    }
+  </script>
+</body>
+</html>
